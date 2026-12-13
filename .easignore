@@ -1,22 +1,25 @@
 # Dependencies and generated output
-node_modules/
-.expo/
-dist/
-web-build/
+node_modules
+/.expo
+/dist
+/web-build
 expo-env.d.ts
 *.tsbuildinfo
-/.kotlin/
-/ios/
-/android/
+/.kotlin
+/ios
+/android
 *.orig.*
 .metro-health-check*
 npm-debug.*
 yarn-debug.*
 yarn-error.*
 .DS_Store
-/example/
+/example
 
 # Local configuration and signing credentials
+/.git
+/.claude
+/.vscode
 .env
 .env.*
 *.jks
@@ -29,6 +32,6 @@ yarn-error.*
 credentials.json
 
 # Deploy the API separately
-/server/
-/test/
+/server
+/test
 /render.yaml
