@@ -8,6 +8,13 @@ const mongoUri = process.env.MONGODB_URI;
 const jwtSecret = process.env.JWT_SECRET;
 const host = process.env.HOST ?? '127.0.0.1';
 const port = Number(process.env.PORT ?? '3000');
+const safeMongoErrorNames = new Set([
+  'MongoNetworkError',
+  'MongoParseError',
+  'MongoServerError',
+  'MongoServerSelectionError',
+  'MongooseServerSelectionError',
+]);
 
 if (!mongoUri || !jwtSecret || jwtSecret.length < 32 ||
     !Number.isInteger(port) || port < 1 || port > 65535) {
@@ -15,9 +22,12 @@ if (!mongoUri || !jwtSecret || jwtSecret.length < 32 ||
   process.exit(1);
 }
 
+let startupStep = 'connect';
 try {
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+  startupStep = 'initialize-indexes';
   await initModels();
+  startupStep = 'start-api';
   const server = createApp(jwtSecret).listen(port, host, () => console.log(`Trip Together API listening on ${host}:${port}`));
   server.on('error', async (error) => {
     console.error('Could not start the API listener', error.code);
@@ -25,7 +35,9 @@ try {
     process.exitCode = 1;
   });
 } catch (error) {
-  console.error('Could not connect to MongoDB or initialize its indexes', error.name);
+  const name = safeMongoErrorNames.has(error?.name) ? error.name : 'Error';
+  const code = Number.isInteger(error?.code) ? error.code : undefined;
+  console.error(`Startup failed at ${startupStep}`, { name, code });
   await mongoose.disconnect();
   process.exitCode = 1;
 }
